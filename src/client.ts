@@ -46,7 +46,7 @@ export class BounceLayer {
     const headers: Record<string, string> = {
       "X-API-Key": this.apiKey,
       "Content-Type": "application/json",
-      "User-Agent": "BounceLayer-Node-SDK/1.0.0",
+      "User-Agent": "BounceLayer-Node-SDK/1.0.5",
       ...(options.headers as Record<string, string>),
     };
 
@@ -166,13 +166,16 @@ export class BounceLayer {
 
   public readonly intelligence = {
     /**
-     * Perform deep domain threat and disposable firewall risk analysis.
+     * Analyze the risk of sending to one email address. Uses 1 credit.
      */
-    analyzeRisk: async (emailOrDomain: string): Promise<RiskIntelligenceResponse> => {
-      const param = emailOrDomain.includes("@")
-        ? `email=${encodeURIComponent(emailOrDomain)}`
-        : `domain=${encodeURIComponent(emailOrDomain)}`;
-      return this.request<RiskIntelligenceResponse>(`/intelligence/risk?${param}`);
+    analyzeRisk: async (email: string): Promise<RiskIntelligenceResponse> => {
+      if (!email.includes("@")) {
+        throw new BounceLayerError("analyzeRisk needs a full email address, not a domain.");
+      }
+      return this.request<RiskIntelligenceResponse>("/intelligence/risk", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
     },
   };
 }

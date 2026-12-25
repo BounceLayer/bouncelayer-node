@@ -83,25 +83,49 @@ export interface CreditBalanceResponse {
 }
 
 export interface RiskIntelligenceResponse {
+  success: boolean;
   email: string;
-  domain: string;
+  status: string;
+  credits_used: number;
+  credit_balance: number | null;
   risk: {
+    /** 0-100. Higher means higher risk. */
     overall_score: number;
-    risk_level: "low" | "medium" | "high" | "critical";
+    risk_level: "Low" | "Moderate" | "High" | "Critical";
+    /** 0-100. Higher means more likely to be delivered. */
+    deliverability_score: number;
     /** None, Low, Medium or High. Estimated from the overall risk score. Not a spam-trap database lookup. */
     spam_trap_probability: string;
+    recommendation: string;
   };
   dns: {
+    has_mx: boolean;
+    mx_records: string[];
     has_spf: boolean;
+    spf_record: string | null;
+    has_dkim: boolean;
     has_dmarc: boolean;
-    dmarc_policy: string;
+    dmarc_policy: string | null;
+  };
+  smtp: {
+    checked: boolean;
+    response_code: number | null;
+    is_catch_all: boolean;
+    catch_all_confidence: number;
+    connection_success: boolean;
+    supports_tls: boolean;
   };
   threats: {
     is_disposable: boolean;
-    is_free_mailbox: boolean;
     is_role_based: boolean;
+    is_free_provider: boolean;
+    is_corporate: boolean;
+    has_bounced_before: boolean;
+    previous_bounce_type: string | null;
+    historical_bounces: number;
     risk_factors: string[];
   };
+  analysis_time_ms: number;
 }
 
 export interface BounceLayerConfig {
